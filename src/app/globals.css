@@ -172,3 +172,41 @@ body {
   transform-origin: left;
   animation: draw-line 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
 }
+
+/* ───────────────────────────────────────────────
+   Back-office aux couleurs Insuffle.
+   L'admin a été écrit avec les palettes Tailwind slate / teal / cyan :
+   on les redéfinit ici dans son périmètre — slate = nuit/navy Insuffle,
+   teal = jaune signature, cyan = bleu Insuffle. Toute la recoloration
+   tient donc dans ce bloc.
+   ─────────────────────────────────────────────── */
+.admin-insuffle {
+  --color-slate-950: #02040a;
+  --color-slate-900: #060d1a;
+  --color-slate-800: #0c1629;
+  --color-slate-700: #1a2747;
+  --color-slate-600: #2a3a63;
+  --color-slate-500: #7b8bad;
+  --color-slate-400: #a3b1cc;
+  --color-slate-300: #d3dbea;
+  --color-slate-200: #e6ebf4;
+
+  --color-teal-300: #ffe57a;
+  --color-teal-400: #ffde59;
+  --color-teal-500: #ffde59;
+  --color-teal-600: #e6c84f;
+
+  --color-cyan-300: #a9c2ff;
+  --color-cyan-400: #7ea3ff;
+  --color-cyan-500: #3b6fe0;
+
+  font-family: var(--font-sans);
+}
+
+/* Bouton principal Insuffle : jaune plein, texte nuit. */
+.btn-insuffle {
+  background: #ffde59;
+  color: #02040a;
+  box-shadow: 0 8px 24px -8px rgba(255, 222, 89, 0.45);
+}
+.btn-insuffle:hover { background: #ffe57a; }

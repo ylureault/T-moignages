@@ -252,7 +252,24 @@ Le thème est appliqué automatiquement selon le champ `marque` de l'événement
   d'un événement ou libre ; modèles d'invitation/relance, relance auto (délai, max).
   Invitation : `ouverteAt`, `relances`, `envoiErreur`. Témoignage : `invitationId`, `campagneId`.
 
-## Campagnes de témoignages (vue admin « Campagnes »)
+## Demander un témoignage — le parcours principal
+
+Bouton jaune **« Demander un témoignage »** toujours visible (barre latérale, barre
+mobile, accueil) → `DemandeRapide` dans `src/app/admin/page.tsx`. Deux questions :
+1. **Pour quelle prestation ?** — un événement existant, ou une nouvelle prestation
+   créée à la volée (nom, client, formulaire, marque).
+2. **À qui ?** — facultatif.
+   - Vide → **un lien partagé** (`?event=`) : copier, message prêt à coller, WhatsApp,
+     email, QR code téléchargeable.
+   - Des destinataires → une campagne (« Suivi des demandes ») : emails personnels
+     envoyés via Brevo si configuré (sinon liens personnels à copier), relance auto J+5.
+Toujours le même formulaire client, quelle que soit la prestation.
+
+**Charte** : l'admin est aux couleurs Insuffle via `.admin-insuffle` (`globals.css`),
+qui redéfinit les palettes slate/teal/cyan (nuit/jaune #ffde59/bleu) ; boutons
+principaux `.btn-insuffle` (jaune plein, texte nuit).
+
+## Campagnes de témoignages (vue admin « Suivi des demandes »)
 
 - **Création** : depuis la vue ou le bouton « Campagne » d'un événement. Destinataires
   collés (`src/lib/destinataires.ts`) : `email`, `Nom <email>`, `Nom; email; Entreprise`,

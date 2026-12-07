@@ -62,7 +62,7 @@ function securityHeaders(response: NextResponse): NextResponse {
       "font-src 'self' data: https://fonts.gstatic.com",
       // Google Analytics (gtag.js) : script + envoi des mesures.
       "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com",
-      "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
+      "connect-src 'self' https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://*.googletagmanager.com https://www.google.com https://stats.g.doubleclick.net",
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",

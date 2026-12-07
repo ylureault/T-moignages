@@ -158,8 +158,8 @@ export default function AdminPage() {
       <div className="flex min-h-screen items-center justify-center px-4 sm:px-6">
         <form onSubmit={handleLogin} className="w-full max-w-md rounded-2xl border border-slate-700/50 bg-slate-800/50 p-6 backdrop-blur-sm sm:p-8">
           <div className="mb-6 flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-teal-400 to-teal-600">
-              <Icon d={ICONS.key} className="w-5 h-5 text-white" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#ffde59]">
+              <Icon d={ICONS.key} className="w-5 h-5 text-[#02040a]" />
             </div>
             <h1 className="text-xl font-bold">Administration</h1>
           </div>
@@ -178,7 +178,7 @@ export default function AdminPage() {
           <button
             type="submit"
             disabled={authLoading || !password}
-            className="w-full rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 px-6 py-3 font-semibold text-white shadow-lg shadow-teal-500/30 transition-all hover:from-teal-400 hover:to-cyan-400 disabled:cursor-not-allowed disabled:opacity-50"
+            className="btn-insuffle w-full rounded-xl px-6 py-3 font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-50"
           >
             {authLoading ? "Vérification…" : "Connexion"}
           </button>
@@ -193,9 +193,10 @@ export default function AdminPage() {
 // ─── Admin Shell (post-auth) ──────────────────────────────────
 function AdminShell({ onLogout }: { onLogout: () => void }) {
   const [view, setView] = useState<View>("dashboard");
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [demande, setDemande] = useState(false);
 
   // Affiche une confirmation à chaque enregistrement (émis par apiFetch).
   useEffect(() => {
@@ -209,16 +210,17 @@ function AdminShell({ onLogout }: { onLogout: () => void }) {
     return () => { window.removeEventListener("admin-toast", onToast); clearTimeout(timer); };
   }, []);
 
-  const navItems: { id: View; label: string; icon: string }[] = [
-    { id: "dashboard", label: "Tableau de bord", icon: ICONS.dashboard },
-    { id: "temoignages", label: "Témoignages", icon: ICONS.document },
-    { id: "types", label: "Types", icon: ICONS.inbox },
-    { id: "evenements", label: "Événements", icon: ICONS.calendar },
-    { id: "campagnes", label: "Campagnes", icon: ICONS.send },
-    { id: "invitations", label: "Invitations", icon: ICONS.link },
-    { id: "modeles", label: "Modèles d'email", icon: ICONS.mail },
-    { id: "api", label: "API & Flux", icon: ICONS.code },
-    { id: "backup", label: "Sauvegarde", icon: ICONS.server },
+  // L'essentiel en haut (demander, lire, suivre), les réglages en bas.
+  const navItems: { id: View; label: string; icon: string; reglage?: boolean }[] = [
+    { id: "dashboard", label: "Accueil", icon: ICONS.dashboard },
+    { id: "temoignages", label: "Témoignages reçus", icon: ICONS.document },
+    { id: "campagnes", label: "Suivi des demandes", icon: ICONS.send },
+    { id: "evenements", label: "Prestations & événements", icon: ICONS.calendar },
+    { id: "types", label: "Formulaires", icon: ICONS.inbox, reglage: true },
+    { id: "modeles", label: "Modèles d'email", icon: ICONS.mail, reglage: true },
+    { id: "invitations", label: "Liens individuels", icon: ICONS.link, reglage: true },
+    { id: "api", label: "Diffusion & API", icon: ICONS.code, reglage: true },
+    { id: "backup", label: "Sauvegarde", icon: ICONS.server, reglage: true },
   ];
 
   function navigateTo(id: View) {
@@ -241,9 +243,12 @@ function AdminShell({ onLogout }: { onLogout: () => void }) {
       {/* Mobile top bar */}
       <div className="fixed inset-x-0 top-0 z-40 flex items-center justify-between border-b border-slate-800/50 bg-slate-900/95 px-4 py-3 backdrop-blur-xl md:hidden">
         <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-teal-400 to-teal-600 text-sm font-bold text-white">T</div>
-          <span className="text-sm font-bold">Admin</span>
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#ffde59] text-sm font-extrabold text-[#02040a]">I</div>
+          <span className="text-sm font-bold">Insuffle · Témoignages</span>
         </div>
+        <button onClick={() => setDemande(true)} className="btn-insuffle ml-auto mr-2 rounded-lg px-3 py-2 text-xs font-bold">
+          + Demander
+        </button>
         <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-800 hover:text-white">
           <Icon d={mobileMenuOpen ? ICONS.close : ICONS.menu} className="w-5 h-5" />
         </button>
@@ -254,21 +259,25 @@ function AdminShell({ onLogout }: { onLogout: () => void }) {
         <div className="fixed inset-0 z-30 bg-black/60 md:hidden" onClick={() => setMobileMenuOpen(false)}>
           <div className="absolute inset-y-0 left-0 w-72 border-r border-slate-800/50 bg-slate-900 pt-16" onClick={(e) => e.stopPropagation()}>
             <nav className="space-y-1 p-3">
-              {navItems.map((item) => (
+              {navItems.map((item, i) => (
+                <div key={item.id}>
+                {item.reglage && !navItems[i - 1]?.reglage && (
+                  <p className="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Réglages</p>
+                )}
                 <button
-                  key={item.id}
                   onClick={() => navigateTo(item.id)}
                   title={item.label}
                   aria-label={item.label}
                   className={`group flex w-full items-center gap-3 rounded-xl px-3 py-3 transition-all duration-200 ${
                     view === item.id
-                      ? "border border-teal-500/20 bg-gradient-to-r from-teal-500/20 to-teal-600/10 text-teal-400"
+                      ? "bg-[#ffde59]/10 text-[#ffde59]"
                       : "text-slate-400 hover:bg-slate-800/50 hover:text-white"
                   }`}
                 >
                   <Icon d={item.icon} className="w-5 h-5 shrink-0" />
                   <span className="text-sm font-medium">{item.label}</span>
                 </button>
+                </div>
               ))}
             </nav>
             <div className="border-t border-slate-800/50 p-3">
@@ -284,28 +293,45 @@ function AdminShell({ onLogout }: { onLogout: () => void }) {
       {/* Desktop sidebar */}
       <aside className={`${sidebarOpen ? "w-72" : "w-20"} hidden flex-col border-r border-slate-800/50 bg-slate-900/50 backdrop-blur-xl transition-all duration-300 ease-in-out md:flex`}>
         <div className="flex items-center gap-3 border-b border-slate-800/50 px-5 py-5">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-teal-400 to-teal-600 font-bold text-white">
-            T
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#ffde59] font-extrabold text-[#02040a]">
+            I
           </div>
-          {sidebarOpen && <span className="text-lg font-bold">Admin</span>}
+          {sidebarOpen && <span className="text-lg font-bold">Témoignages</span>}
+        </div>
+
+        <div className="px-3 pt-4">
+          <button
+            onClick={() => setDemande(true)}
+            title="Demander un témoignage"
+            className={`btn-insuffle flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold transition-all ${sidebarOpen ? "px-4" : "px-0"}`}
+          >
+            <Icon d={ICONS.plus} className="w-5 h-5 shrink-0" />
+            {sidebarOpen && <span>Demander un témoignage</span>}
+          </button>
         </div>
 
         <nav className="flex-1 space-y-1 p-3">
-          {navItems.map((item) => (
+          {navItems.map((item, i) => (
+            <div key={item.id}>
+            {item.reglage && !navItems[i - 1]?.reglage && (
+              sidebarOpen
+                ? <p className="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Réglages</p>
+                : <div className="mx-3 my-3 border-t border-slate-800" />
+            )}
             <button
-              key={item.id}
               onClick={() => setView(item.id)}
               title={item.label}
               aria-label={item.label}
               className={`group flex w-full items-center gap-3 rounded-xl px-3 py-3 transition-all duration-200 ${
                 view === item.id
-                  ? "border border-teal-500/20 bg-gradient-to-r from-teal-500/20 to-teal-600/10 text-teal-400"
+                  ? "bg-[#ffde59]/10 text-[#ffde59]"
                   : "text-slate-400 hover:bg-slate-800/50 hover:text-white"
               }`}
             >
               <Icon d={item.icon} className="w-5 h-5 shrink-0 transition-transform group-hover:scale-110" />
               {sidebarOpen && <span className="text-sm font-medium">{item.label}</span>}
             </button>
+            </div>
           ))}
         </nav>
 
@@ -329,7 +355,7 @@ function AdminShell({ onLogout }: { onLogout: () => void }) {
 
       {/* Main content */}
       <main className="flex-1 overflow-y-auto px-4 pb-6 pt-16 md:p-8 md:pt-8">
-        {view === "dashboard" && <DashboardView onNav={setView} />}
+        {view === "dashboard" && <DashboardView onNav={setView} onDemande={() => setDemande(true)} />}
         {view === "temoignages" && <TemoignagesView />}
         {view === "types" && <TypesView />}
         {view === "evenements" && <EvenementsView onNav={setView} />}
@@ -339,12 +365,25 @@ function AdminShell({ onLogout }: { onLogout: () => void }) {
         {view === "api" && <ApiView />}
         {view === "backup" && <BackupView />}
       </main>
+
+      {demande && (
+        <DemandeRapide
+          onClose={() => setDemande(false)}
+          onSuivre={(campagneId) => {
+            try { sessionStorage.setItem("ouvrirCampagne", campagneId); } catch { /* ignore */ }
+            setDemande(false);
+            // Re-monte la vue Campagnes même si elle est déjà affichée.
+            setView("dashboard");
+            setTimeout(() => setView("campagnes"), 0);
+          }}
+        />
+      )}
     </div>
   );
 }
 
 // ─── Dashboard ────────────────────────────────────────────────
-function DashboardView({ onNav }: { onNav: (v: View) => void }) {
+function DashboardView({ onNav, onDemande }: { onNav: (v: View) => void; onDemande: () => void }) {
   const [temoignages, setTemoignages] = useState<Temoignage[]>([]);
   const [evenements, setEvenements] = useState<Evenement[]>([]);
   const [campagnes, setCampagnes] = useState<CampagneListe[]>([]);
@@ -420,9 +459,20 @@ function DashboardView({ onNav }: { onNav: (v: View) => void }) {
 
   return (
     <div>
-      <div className="mb-8">
-        <h1 className="text-xl font-bold sm:text-3xl">Tableau de bord</h1>
-        <p className="mt-1 text-sm text-slate-400">Vue d&apos;ensemble de vos témoignages</p>
+      {/* Action principale : demander un témoignage, en 30 secondes. */}
+      <div className="relative mb-8 overflow-hidden rounded-3xl border border-[#ffde59]/20 bg-gradient-to-br from-[#0c1629] to-[#02040a] p-6 sm:p-10">
+        <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-[#ffde59]/10 blur-3xl" />
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#ffde59]">Insuffle · Témoignages</p>
+        <h1 className="mt-2 max-w-2xl text-2xl font-extrabold leading-tight sm:text-4xl">
+          Faites parler vos clients.
+        </h1>
+        <p className="mt-3 max-w-xl text-sm text-slate-300 sm:text-base">
+          Un lien à partager, un QR code à projeter ou des emails personnels avec relance automatique — en 30 secondes, après n&apos;importe quelle prestation.
+        </p>
+        <button onClick={onDemande} className="btn-insuffle mt-6 inline-flex items-center gap-2 rounded-xl px-6 py-3.5 text-base font-bold">
+          <Icon d={ICONS.plus} className="w-5 h-5" />
+          Demander un témoignage
+        </button>
       </div>
 
       {aModerer > 0 && (
@@ -438,13 +488,13 @@ function DashboardView({ onNav }: { onNav: (v: View) => void }) {
       <div className="mb-8 grid gap-4 lg:grid-cols-2">
         <div className="rounded-2xl border border-slate-700/50 bg-slate-800/50 p-5 backdrop-blur-sm">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-semibold">Campagnes</h2>
+            <h2 className="font-semibold">Demandes en cours</h2>
             <button onClick={() => onNav("campagnes")} className="text-sm font-medium text-teal-400 hover:text-teal-300">
-              {campagnes.length > 0 ? "Tout voir →" : "Lancer une campagne →"}
+              {campagnes.length > 0 ? "Tout voir →" : ""}
             </button>
           </div>
           {campagnesActives.length === 0 ? (
-            <p className="text-sm text-slate-500">Aucune campagne en cours. Envoyez un lien personnel à tous les participants d&apos;un séminaire ou d&apos;une formation, et suivez les réponses.</p>
+            <p className="text-sm text-slate-500">Aucune demande envoyée pour l&apos;instant. Cliquez sur « Demander un témoignage » : les réponses de chacun s&apos;afficheront ici.</p>
           ) : (
             <div className="space-y-4">
               {campagnesActives.map((c) => (
@@ -685,7 +735,7 @@ function TemoignagesView() {
           </button>
           <button
             onClick={() => setCreating(true)}
-            className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 px-5 py-2.5 font-semibold text-white shadow-lg shadow-teal-500/30 transition-all hover:from-teal-400 hover:to-cyan-400"
+            className="btn-insuffle flex items-center gap-2 rounded-xl px-5 py-2.5 font-semibold transition-all "
           >
             <Icon d={ICONS.plus} className="w-4 h-4" />
             Nouveau
@@ -991,7 +1041,7 @@ function ImportModal({ onClose }: { onClose: () => void }) {
           <button
             onClick={handleImport}
             disabled={busy || !text.trim()}
-            className="rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-teal-500/30 transition-all hover:from-teal-400 hover:to-cyan-400 disabled:opacity-50"
+            className="btn-insuffle rounded-xl px-5 py-2.5 text-sm font-semibold transition-all disabled:opacity-50"
           >
             {busy ? "Import en cours…" : "Importer"}
           </button>
@@ -1071,7 +1121,7 @@ function SocialModal({ t, onClose }: { t: Temoignage; onClose: () => void }) {
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <a href={url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-teal-500/30 transition-all hover:from-teal-400 hover:to-cyan-400">
+          <a href={url} target="_blank" rel="noopener noreferrer" className="btn-insuffle flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-all ">
             <Icon d={ICONS.eye} className="w-4 h-4" /> Ouvrir en plein écran (capture d&apos;écran)
           </a>
           <button onClick={copy} className="flex items-center gap-2 rounded-xl bg-slate-700 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-600">
@@ -1373,7 +1423,7 @@ function TemoignageForm({
           <button
             type="submit"
             disabled={saving}
-            className="rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 px-6 py-3 font-semibold text-white shadow-lg shadow-teal-500/30 transition-all hover:from-teal-400 hover:to-cyan-400 disabled:cursor-not-allowed disabled:opacity-50"
+            className="btn-insuffle rounded-xl px-6 py-3 font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-50"
           >
             {saving ? "Enregistrement…" : savedOnce ? "Mettre à jour" : "Créer"}
           </button>
@@ -1443,7 +1493,7 @@ function TypesView() {
           <h1 className="text-xl font-bold sm:text-3xl">Types</h1>
           <p className="mt-1 text-sm text-slate-400">{types.length} catégorie{types.length > 1 ? "s" : ""}</p>
         </div>
-        <button onClick={() => setCreating(true)} className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 px-5 py-2.5 font-semibold text-white shadow-lg shadow-teal-500/30 transition-all hover:from-teal-400 hover:to-cyan-400">
+        <button onClick={() => setCreating(true)} className="btn-insuffle flex items-center gap-2 rounded-xl px-5 py-2.5 font-semibold transition-all ">
           <Icon d={ICONS.plus} className="w-4 h-4" />
           Nouveau type
         </button>
@@ -1832,7 +1882,7 @@ function TypeForm({ initial, onSaved, onClose }: { initial: TypeTemoignage | nul
                   type="button"
                   onClick={addChamp}
                   disabled={!newChamp.id || !newChamp.label}
-                  className="rounded-lg bg-gradient-to-r from-teal-500 to-cyan-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-teal-500/30 transition-all hover:from-teal-400 hover:to-cyan-400 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="btn-insuffle rounded-lg px-4 py-2 text-sm font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {editingChampId ? "Enregistrer le champ" : "Ajouter"}
                 </button>
@@ -1859,7 +1909,7 @@ function TypeForm({ initial, onSaved, onClose }: { initial: TypeTemoignage | nul
 
         {error && <p className="rounded-xl bg-red-500/20 px-4 py-3 text-sm font-medium text-red-300">{error}</p>}
         <div className="flex items-center gap-3 pt-2">
-          <button type="submit" disabled={saving} className="rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 px-6 py-3 font-semibold text-white shadow-lg shadow-teal-500/30 transition-all hover:from-teal-400 hover:to-cyan-400 disabled:cursor-not-allowed disabled:opacity-50">
+          <button type="submit" disabled={saving} className="btn-insuffle rounded-xl px-6 py-3 font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-50">
             {saving ? "Enregistrement…" : initial || savedOnce ? "Mettre à jour" : "Créer"}
           </button>
           <button type="button" onClick={onClose} className="rounded-xl bg-slate-800/50 px-5 py-3 text-sm font-medium text-slate-300 transition-colors hover:bg-slate-800 hover:text-white">
@@ -1996,7 +2046,7 @@ function EvenementsView({ onNav }: { onNav: (v: View) => void }) {
         </div>
         <button
           onClick={() => setCreating(true)}
-          className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 px-5 py-2.5 font-semibold text-white shadow-lg shadow-teal-500/30 transition-all hover:from-teal-400 hover:to-cyan-400"
+          className="btn-insuffle flex items-center gap-2 rounded-xl px-5 py-2.5 font-semibold transition-all "
         >
           <Icon d={ICONS.plus} className="w-4 h-4" />
           Nouvel événement
@@ -2080,7 +2130,7 @@ function EvenementsView({ onNav }: { onNav: (v: View) => void }) {
                   <button
                     onClick={() => quickUniqueLink(evt)}
                     disabled={quickLinkBusy === evt.id}
-                    className="flex items-center gap-1 rounded-lg bg-gradient-to-r from-teal-500 to-cyan-500 px-3 py-1.5 text-xs font-semibold text-white shadow shadow-teal-500/30 transition-all hover:from-teal-400 hover:to-cyan-400 disabled:opacity-50"
+                    className="btn-insuffle flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all disabled:opacity-50"
                     title="Crée un lien personnel à usage unique et le copie — prêt à envoyer à un client"
                   >
                     <Icon d={ICONS.link} className="w-3 h-3" />
@@ -2186,7 +2236,7 @@ function QrModal({ evt, onClose }: { evt: Evenement; onClose: () => void }) {
             <a
               href={dataUrl}
               download={`qr-temoignages-${evt.id}.png`}
-              className="rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-teal-500/30 transition-all hover:from-teal-400 hover:to-cyan-400"
+              className="btn-insuffle rounded-xl px-4 py-2.5 text-sm font-semibold transition-all "
             >
               Télécharger le PNG
             </a>
@@ -2411,7 +2461,7 @@ function EvenementForm({
         </div>
         {error && <p className="rounded-xl bg-red-500/20 px-4 py-3 text-sm font-medium text-red-300">{error}</p>}
         <div className="flex items-center gap-3 pt-2">
-          <button type="submit" disabled={saving} className="rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 px-6 py-3 font-semibold text-white shadow-lg shadow-teal-500/30 transition-all hover:from-teal-400 hover:to-cyan-400 disabled:cursor-not-allowed disabled:opacity-50">
+          <button type="submit" disabled={saving} className="btn-insuffle rounded-xl px-6 py-3 font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-50">
             {saving ? "Enregistrement…" : savedId ? "Mettre à jour" : "Créer"}
           </button>
           <button type="button" onClick={onClose} className="rounded-xl bg-slate-800/50 px-5 py-3 text-sm font-medium text-slate-300 transition-colors hover:bg-slate-800 hover:text-white">
@@ -2514,7 +2564,7 @@ function InvitationsView() {
         </div>
         <button
           onClick={() => setCreating(true)}
-          className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 px-5 py-2.5 font-semibold text-white shadow-lg shadow-teal-500/30 transition-all hover:from-teal-400 hover:to-cyan-400"
+          className="btn-insuffle flex items-center gap-2 rounded-xl px-5 py-2.5 font-semibold transition-all "
         >
           <Icon d={ICONS.plus} className="w-4 h-4" />
           Nouveau lien
@@ -2818,7 +2868,7 @@ function EnvoiModal({
             <button
               onClick={envoyerBrevo}
               disabled={busy || !sujet.trim() || !corps.trim()}
-              className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-teal-500/30 transition-all hover:from-teal-400 hover:to-cyan-400 disabled:opacity-50"
+              className="btn-insuffle flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all disabled:opacity-50"
             >
               <Icon d={ICONS.send} className="w-4 h-4" />
               {busy ? "Envoi…" : `Envoyer à ${inv.email}`}
@@ -2955,7 +3005,7 @@ function InvitationForm({ types, evenements, onSave, onCancel }: { types: TypeTe
           <textarea value={form.message} onChange={update("message")} rows={3} className={`${inputClass} resize-none`} placeholder="Bonjour Marie, merci pour cette belle collaboration…" />
         </div>
         <div className="flex items-center gap-3 pt-2">
-          <button type="submit" className="rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 px-6 py-3 font-semibold text-white shadow-lg shadow-teal-500/30 transition-all hover:from-teal-400 hover:to-cyan-400">
+          <button type="submit" className="btn-insuffle rounded-xl px-6 py-3 font-semibold transition-all ">
             Créer le lien
           </button>
           <button type="button" onClick={onCancel} className="rounded-xl bg-slate-800/50 px-5 py-3 text-sm font-medium text-slate-300 transition-colors hover:bg-slate-800 hover:text-white">
@@ -3025,7 +3075,7 @@ function ModelesView() {
         </div>
         <button
           onClick={() => setCreating(true)}
-          className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 px-5 py-2.5 font-semibold text-white shadow-lg shadow-teal-500/30 transition-all hover:from-teal-400 hover:to-cyan-400"
+          className="btn-insuffle flex items-center gap-2 rounded-xl px-5 py-2.5 font-semibold transition-all "
         >
           <Icon d={ICONS.plus} className="w-4 h-4" />
           Nouveau modèle
@@ -3190,7 +3240,7 @@ function ModeleForm({ initial, onClose }: { initial: ModeleEmail | null; onClose
           <button
             type="submit"
             disabled={saving}
-            className="rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 px-6 py-2.5 font-semibold text-white shadow-lg shadow-teal-500/30 transition-all hover:from-teal-400 hover:to-cyan-400 disabled:opacity-50"
+            className="btn-insuffle rounded-xl px-6 py-2.5 font-semibold transition-all disabled:opacity-50"
           >
             {saving ? "Enregistrement…" : "Enregistrer"}
           </button>
@@ -3452,7 +3502,7 @@ function BackupView() {
           <button
             onClick={handleExport}
             disabled={status === "loading"}
-            className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 px-5 py-2.5 font-semibold text-white shadow-lg shadow-teal-500/30 transition-all hover:from-teal-400 hover:to-cyan-400 disabled:opacity-50"
+            className="btn-insuffle flex items-center gap-2 rounded-xl px-5 py-2.5 font-semibold transition-all disabled:opacity-50"
           >
             <Icon d={ICONS.download} className="w-4 h-4" />
             Télécharger le backup
@@ -3531,7 +3581,7 @@ type CampagneDetailData = Campagne & { evenement: Evenement | null; stats: Stats
 
 const inputCls = "w-full rounded-xl border border-slate-700 bg-slate-900/50 px-4 py-3 text-white outline-none transition-all placeholder:text-slate-500 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20";
 const labelCls = "mb-2 block text-sm font-medium text-slate-300";
-const btnPrimaire = "flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-teal-500/30 transition-all hover:from-teal-400 hover:to-cyan-400 disabled:cursor-not-allowed disabled:opacity-50";
+const btnPrimaire = "btn-insuffle flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-50";
 const btnSecondaire = "flex items-center justify-center gap-2 rounded-xl bg-slate-800 px-4 py-2.5 text-sm font-medium text-slate-300 transition-colors hover:bg-slate-700 hover:text-white disabled:opacity-50";
 
 /** Barre de progression : répondus / ouverts / envoyés sur l'ensemble. */
@@ -3586,8 +3636,16 @@ function CampagnesView() {
 
   useEffect(() => { loadData(); }, [loadData]);
 
-  // Arrivée depuis le bouton « Campagne » d'un événement.
+  // Arrivée depuis le bouton « Campagne » d'un événement, ou « Suivre les
+  // réponses » après une demande rapide.
   useEffect(() => {
+    try {
+      const aOuvrir = sessionStorage.getItem("ouvrirCampagne");
+      if (aOuvrir) {
+        sessionStorage.removeItem("ouvrirCampagne");
+        setOuverte(aOuvrir);
+      }
+    } catch { /* ignore */ }
     try {
       const evtId = sessionStorage.getItem("nouvelleCampagneEvenement");
       if (evtId) {
@@ -3627,7 +3685,7 @@ function CampagnesView() {
     <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold sm:text-3xl">Campagnes</h1>
+          <h1 className="text-xl font-bold sm:text-3xl">Suivi des demandes</h1>
           <p className="mt-1 text-sm text-slate-400">Un lien personnel par participant, envoi groupé, suivi des réponses et relances automatiques.</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -4310,6 +4368,348 @@ function EnvoiCampagneModal({
             )}
           </>
         )}
+      </div>
+    </div>
+  );
+}
+
+// ─── Demander un témoignage (parcours unique, en un écran) ────
+/**
+ * Le concept, applicable partout : « pour quelle prestation ? » puis
+ * « à qui ? ». Deux résultats possibles, toujours le même formulaire client :
+ *   - personne précisée → UN lien partagé (copier, WhatsApp, email, QR code) ;
+ *   - des destinataires → un lien personnel chacun, envoyé par email si Brevo
+ *     est configuré (sinon liens prêts à copier), suivi + relance auto.
+ * Une prestation qui n'existe pas encore est créée à la volée.
+ */
+function DemandeRapide({ onClose, onSuivre }: { onClose: () => void; onSuivre: (campagneId: string) => void }) {
+  const [evenements, setEvenements] = useState<Evenement[]>([]);
+  const [types, setTypes] = useState<TypeTemoignage[]>([]);
+  const [emailOk, setEmailOk] = useState(false);
+  const [charge, setCharge] = useState(false);
+
+  const [contexte, setContexte] = useState<string>("nouveau");
+  const [nom, setNom] = useState("");
+  const [client, setClient] = useState("");
+  const [marque, setMarque] = useState<"insuffle" | "academie">("insuffle");
+  const [typeId, setTypeId] = useState("");
+  const [destinataires, setDestinataires] = useState("");
+
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [resultat, setResultat] = useState<null | {
+    evt: Evenement;
+    lienPartage?: string;
+    campagneId?: string;
+    envoyes?: number;
+    echecs?: number;
+    liens?: { nom: string; email: string; lien: string }[];
+  }>(null);
+
+  useEffect(() => {
+    Promise.all([
+      apiFetch("/api/evenements").then((r) => r.json()),
+      fetch("/api/types").then((r) => r.json()),
+      fetch("/api/health").then((r) => r.json()).catch(() => null),
+    ]).then(([ev, tp, h]) => {
+      const evs: Evenement[] = (ev.data || []).filter((e: Evenement) => e.actif);
+      evs.sort((a, b) => (b.createdAt || b.date).localeCompare(a.createdAt || a.date));
+      setEvenements(evs);
+      setTypes(tp.data || []);
+      setEmailOk(Boolean(h?.checks?.emailConfigure));
+      setCharge(true);
+    }).catch(() => setCharge(true));
+  }, []);
+
+  // Formulaire proposé par défaut selon la marque.
+  const typesMarque = types.filter((t) => (marque === "academie" ? t.id.startsWith("formation-") : !t.id.startsWith("formation-")));
+  useEffect(() => {
+    if (!typesMarque.some((t) => t.id === typeId)) setTypeId(typesMarque[0]?.id || types[0]?.id || "");
+  }, [marque, types]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const analyse = analyserDestinataires(destinataires);
+  const nb = analyse.valides.length;
+  const avecEmail = analyse.valides.filter((d) => d.email).length;
+  const evtChoisi = evenements.find((e) => e.id === contexte) || null;
+  const pret = contexte !== "nouveau" || nom.trim().length > 0;
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
+
+  async function valider(e: React.FormEvent) {
+    e.preventDefault();
+    if (!pret) return;
+    setBusy(true);
+    setError("");
+    try {
+      // 1. La prestation (existante ou créée à la volée).
+      let evt = evtChoisi;
+      if (!evt) {
+        const r = await apiFetch("/api/evenements", {
+          method: "POST",
+          body: JSON.stringify({
+            nom: nom.trim(), description: "", typeId, entreprise: client.trim(), marque,
+            date: new Date().toISOString().slice(0, 10), actif: true,
+          }),
+        });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || "Impossible de créer la prestation");
+        evt = d.data as Evenement;
+      }
+
+      // 2a. Personne précisée : un lien partagé.
+      if (nb === 0) {
+        setResultat({ evt, lienPartage: `${origin}/temoignages/nouveau?event=${evt.id}` });
+        setBusy(false);
+        return;
+      }
+
+      // 2b. Des destinataires : une demande suivie (un lien personnel chacun).
+      const rc = await apiFetch("/api/campagnes", {
+        method: "POST",
+        body: JSON.stringify({
+          nom: `Témoignages — ${evt.nom}`, evenementId: evt.id, destinataires,
+          relanceAuto: true, relanceDelaiJours: 5, relancesMax: 1,
+        }),
+      });
+      const dc = await rc.json();
+      if (!rc.ok) throw new Error(dc.error || "Impossible de créer la demande");
+      const campagneId: string = dc.data.id;
+
+      let envoyes: number | undefined;
+      let echecs: number | undefined;
+      if (emailOk && avecEmail > 0) {
+        const re = await apiFetch(`/api/campagnes/${campagneId}/envoyer`, { method: "POST", body: JSON.stringify({ mode: "invitation" }) });
+        const de = await re.json();
+        if (re.ok) { envoyes = de.envoyes; echecs = de.echecs?.length || 0; }
+        else setError(de.error || "L'envoi a échoué : les liens restent disponibles ci-dessous.");
+      }
+      const det = await apiFetch(`/api/campagnes/${campagneId}`).then((r) => r.json());
+      const liens = ((det.data?.invitations || []) as Invitation[]).map((i) => ({
+        nom: i.nom, email: i.email, lien: lienInvitation(origin, i.id),
+      }));
+      setResultat({ evt, campagneId, envoyes, echecs, liens });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Erreur");
+    }
+    setBusy(false);
+  }
+
+  const inputCls2 = "w-full rounded-xl border border-slate-700 bg-slate-900/60 px-4 py-3 text-white outline-none transition-all placeholder:text-slate-500 focus:border-[#ffde59] focus:ring-2 focus:ring-[#ffde59]/20";
+  const libelleBouton = nb === 0
+    ? "Obtenir le lien à partager"
+    : emailOk && avecEmail > 0
+      ? `Envoyer à ${avecEmail} personne${avecEmail > 1 ? "s" : ""}`
+      : `Créer ${nb} lien${nb > 1 ? "s" : ""} personnel${nb > 1 ? "s" : ""}`;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:px-4" onClick={onClose}>
+      <div
+        className="max-h-[94vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl border border-slate-700/60 bg-[#060d1a] p-5 shadow-2xl sm:rounded-3xl sm:p-8"
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-label="Demander un témoignage"
+      >
+        <div className="mb-6 flex items-start justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#ffde59]">Demander un témoignage</p>
+            <h2 className="mt-1 text-xl font-extrabold sm:text-2xl">
+              {resultat ? (resultat.lienPartage ? "Votre lien est prêt" : "C'est parti") : "Deux questions, c'est tout"}
+            </h2>
+          </div>
+          <button onClick={onClose} className="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white" aria-label="Fermer">
+            <Icon d={ICONS.close} className="w-5 h-5" />
+          </button>
+        </div>
+
+        {!charge ? <Loader /> : resultat ? (
+          resultat.lienPartage
+            ? <ResultatLienPartage evt={resultat.evt} lien={resultat.lienPartage} />
+            : <ResultatDemande r={resultat} emailOk={emailOk} onSuivre={() => resultat.campagneId && onSuivre(resultat.campagneId)} />
+        ) : (
+          <form onSubmit={valider} className="space-y-6">
+            <div>
+              <label className="mb-2 block text-sm font-semibold">1. Pour quelle prestation ?</label>
+              <select value={contexte} onChange={(e) => setContexte(e.target.value)} className={inputCls2}>
+                <option value="nouveau">➕ Nouvelle prestation…</option>
+                {evenements.map((ev) => (
+                  <option key={ev.id} value={ev.id}>{ev.nom}{ev.entreprise ? ` — ${ev.entreprise}` : ""}</option>
+                ))}
+              </select>
+              {contexte === "nouveau" && (
+                <div className="mt-3 space-y-3 rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
+                  <input
+                    value={nom}
+                    onChange={(e) => setNom(e.target.value)}
+                    className={inputCls2}
+                    placeholder="Ex. Séminaire CODIR Acme, Formation facilitation mars…"
+                    autoFocus
+                    aria-label="Nom de la prestation"
+                  />
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <input value={client} onChange={(e) => setClient(e.target.value)} className={inputCls2} placeholder="Client (facultatif)" aria-label="Client" />
+                    <select value={typeId} onChange={(e) => setTypeId(e.target.value)} className={inputCls2} aria-label="Formulaire">
+                      {(typesMarque.length ? typesMarque : types).map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+                    </select>
+                  </div>
+                  <div className="flex gap-2" role="radiogroup" aria-label="Marque">
+                    {([["insuffle", "Insuffle"], ["academie", "Insuffle Académie"]] as const).map(([v, l]) => (
+                      <button
+                        key={v}
+                        type="button"
+                        onClick={() => setMarque(v)}
+                        aria-pressed={marque === v}
+                        className={`flex-1 rounded-xl border px-3 py-2 text-sm font-semibold transition-colors ${marque === v ? "border-[#ffde59] bg-[#ffde59]/10 text-[#ffde59]" : "border-slate-700 text-slate-400 hover:text-white"}`}
+                      >
+                        {l}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div>
+              <label className="mb-2 block text-sm font-semibold">2. À qui ? <span className="font-normal text-slate-400">(facultatif)</span></label>
+              <textarea
+                value={destinataires}
+                onChange={(e) => setDestinataires(e.target.value)}
+                rows={4}
+                className={`${inputCls2} font-mono text-sm`}
+                placeholder={"Laissez vide pour obtenir un lien à partager (WhatsApp, LinkedIn, QR code)…\n\nou collez des emails : Marie Dupont <marie@acme.fr>, une liste Excel…"}
+                aria-label="Destinataires"
+              />
+              <ApercuDestinataires texte={destinataires} />
+              {nb > 0 && (
+                <p className="mt-2 text-xs text-slate-400">
+                  {emailOk
+                    ? "Chacun reçoit un email avec son lien personnel. Relance automatique à J+5 pour ceux qui n'ont pas répondu."
+                    : "Envoi d'emails non configuré : vous obtiendrez un lien personnel par personne, prêt à copier."}
+                </p>
+              )}
+            </div>
+
+            {error && <p className="rounded-xl bg-red-500/15 px-4 py-3 text-sm font-medium text-red-300">{error}</p>}
+
+            <button type="submit" disabled={busy || !pret} className="btn-insuffle flex w-full items-center justify-center gap-2 rounded-xl py-4 text-base font-bold disabled:cursor-not-allowed disabled:opacity-50">
+              <Icon d={nb > 0 ? ICONS.send : ICONS.link} className="w-5 h-5" />
+              {busy ? "Un instant…" : libelleBouton}
+            </button>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Lien partagé : copier, message prêt à coller, WhatsApp, email, QR code. */
+function ResultatLienPartage({ evt, lien }: { evt: Evenement; lien: string }) {
+  const [copie, setCopie] = useState<string | null>(null);
+  const [qr, setQr] = useState("");
+  const signature = evt.marque === "academie" ? "Yoan Lureault — Insuffle Académie" : "Yoan Lureault — Insuffle";
+  const message = `Bonjour,\n\nMerci encore pour ${evt.nom}. Votre retour compte beaucoup pour nous : auriez-vous 2 minutes pour le partager ?\n\n👉 ${lien}\n\nMerci !\n${signature}`;
+
+  useEffect(() => {
+    import("qrcode")
+      .then((QR) => QR.toDataURL(lien, { width: 640, margin: 2, color: { dark: "#02040a", light: "#ffffff" } }))
+      .then(setQr)
+      .catch(() => {});
+  }, [lien]);
+
+  function copier(texte: string, cle: string) {
+    navigator.clipboard.writeText(texte).then(() => { setCopie(cle); setTimeout(() => setCopie(null), 2000); });
+  }
+
+  const btn = "flex items-center justify-center gap-2 rounded-xl border border-slate-700 px-4 py-3 text-sm font-semibold text-slate-200 transition-colors hover:border-[#ffde59]/60 hover:text-white";
+  return (
+    <div className="space-y-5">
+      <p className="text-sm text-slate-300">
+        Un seul lien pour <strong className="text-white">{evt.nom}</strong>, valable pour toutes les personnes à qui vous l&apos;envoyez.
+      </p>
+      <div className="flex items-center gap-2 rounded-2xl border border-[#ffde59]/30 bg-[#ffde59]/5 p-2 pl-4">
+        <code className="min-w-0 flex-1 truncate text-sm text-[#ffde59]">{lien}</code>
+        <button onClick={() => copier(lien, "lien")} className="btn-insuffle shrink-0 rounded-xl px-4 py-2.5 text-sm font-bold">
+          {copie === "lien" ? "Copié !" : "Copier"}
+        </button>
+      </div>
+      <div className="grid gap-2 sm:grid-cols-3">
+        <button onClick={() => copier(message, "msg")} className={btn}>
+          <Icon d={ICONS.copy} className="w-4 h-4" />{copie === "msg" ? "Message copié !" : "Copier le message"}
+        </button>
+        <a href={`https://wa.me/?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer" className={btn}>
+          <Icon d={ICONS.send} className="w-4 h-4" />WhatsApp
+        </a>
+        <a href={`mailto:?subject=${encodeURIComponent(`Votre retour sur ${evt.nom}`)}&body=${encodeURIComponent(message)}`} className={btn}>
+          <Icon d={ICONS.mail} className="w-4 h-4" />Email
+        </a>
+      </div>
+      <div className="flex flex-col items-center gap-4 rounded-2xl border border-slate-800 bg-slate-900/40 p-5 sm:flex-row">
+        {qr ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={qr} alt={`QR code — ${evt.nom}`} className="h-36 w-36 shrink-0 rounded-xl bg-white p-1.5" />
+        ) : <div className="h-36 w-36 shrink-0 rounded-xl bg-slate-800" />}
+        <div className="text-center sm:text-left">
+          <p className="font-semibold">QR code</p>
+          <p className="mt-1 text-sm text-slate-400">À projeter en fin de séance ou imprimer : chacun scanne et témoigne depuis son téléphone.</p>
+          {qr && (
+            <a href={qr} download={`qr-temoignages-${evt.id}.png`} className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[#ffde59] hover:underline">
+              <Icon d={ICONS.download} className="w-4 h-4" />Télécharger le PNG
+            </a>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Demande à des destinataires : bilan d'envoi ou liens personnels à copier. */
+function ResultatDemande({ r, emailOk, onSuivre }: {
+  r: { evt: Evenement; envoyes?: number; echecs?: number; liens?: { nom: string; email: string; lien: string }[] };
+  emailOk: boolean;
+  onSuivre: () => void;
+}) {
+  const [copie, setCopie] = useState<string | null>(null);
+  const liens = r.liens || [];
+  function copier(texte: string, cle: string) {
+    navigator.clipboard.writeText(texte).then(() => { setCopie(cle); setTimeout(() => setCopie(null), 2000); });
+  }
+  const tous = liens.map((l) => `${l.nom || l.email}${l.email && l.nom ? ` <${l.email}>` : ""} : ${l.lien}`).join("\n");
+  return (
+    <div className="space-y-5">
+      {r.envoyes !== undefined ? (
+        <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-5">
+          <p className="text-lg font-bold text-emerald-300">
+            {r.envoyes} email{r.envoyes > 1 ? "s" : ""} envoyé{r.envoyes > 1 ? "s" : ""}
+          </p>
+          <p className="mt-1 text-sm text-emerald-200/80">
+            Relance automatique dans 5 jours pour ceux qui n&apos;auront pas répondu. Vous êtes notifié à chaque témoignage.
+            {r.echecs ? ` ${r.echecs} adresse${r.echecs > 1 ? "s" : ""} en échec : voir le suivi.` : ""}
+          </p>
+        </div>
+      ) : (
+        <p className="text-sm text-slate-300">
+          {liens.length} lien{liens.length > 1 ? "s" : ""} personnel{liens.length > 1 ? "s" : ""} pour <strong className="text-white">{r.evt.nom}</strong>
+          {!emailOk && " — envoyez-les depuis votre messagerie ; la réponse de chacun sera suivie."}
+        </p>
+      )}
+      <div className="max-h-64 divide-y divide-slate-800 overflow-y-auto rounded-2xl border border-slate-800">
+        {liens.map((l) => (
+          <div key={l.lien} className="flex items-center gap-3 px-4 py-3">
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium">{l.nom || l.email || "Sans nom"}</p>
+              <p className="truncate text-xs text-slate-500">{l.email || "pas d'email"}</p>
+            </div>
+            <button onClick={() => copier(l.lien, l.lien)} className="shrink-0 rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:text-white">
+              {copie === l.lien ? "Copié !" : "Copier le lien"}
+            </button>
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <button onClick={() => copier(tous, "tous")} className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-700 px-4 py-3 text-sm font-semibold text-slate-200 hover:text-white">
+          <Icon d={ICONS.copy} className="w-4 h-4" />{copie === "tous" ? "Copiés !" : "Copier tous les liens"}
+        </button>
+        <button onClick={onSuivre} className="btn-insuffle flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold">
+          Suivre les réponses →
+        </button>
       </div>
     </div>
   );
